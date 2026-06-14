@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WEATHER NOW</title>
+  <link rel="stylesheet" href="weather style.css">
+  <meta name="theme-color" content="#1a6fa8">
+  <meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SKY CHECK">
+</head>
+
+<body>
+  <div class ="home"
+  <center>
+  <h1>SKY CHECK⛅</h1>
+  <hr>
+ <h3>From a sunny morning to rainy nights, get a quick look at the sky above you</h3>
+  </center>
+  </div>
+  <nav>
+    <ul>
+    <li><a href="weather.html">Home</a> </li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="contact-us.html">contact-us</a></li>
+    </ul>
+    </p>
+  </nav>
+<div class="search-box">
+  <input type="text" id="city" placeholder="Enter city name...">
+  <button id="searchBtn">Search</button>
+</div>
+
+<div id="weather"></div>
+<div id="forecast"></div>
+<script>
+const apiKey = "cb1d728c407c0b70e4bf40f92cf583b5";
+
+document.getElementById("searchBtn").addEventListener("click", () => {
+    const city = document.getElementById("city").value;
+
+    const url = `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}&units=metric`;
+
+    fetch(url)
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById("weather").innerHTML =
+`<img src="https://openweathermap.org/img/wn/${data.weather[0].icon}@2x.png">
+<h3>${data.name}</h3>
+<p>Temperature: ${data.main.temp}°C</p>
+<p>Weather: ${data.weather[0].description}</p>
+<p>Humidity: ${data.main.humidity}%</p>
+<p>Wind Speed: ${data.wind.speed} m/s</p>`
+        });
+const forecastUrl = `https://api.openweathermap.org/data/2.5/forecast?q=${city}&appid=${apiKey}&units=metric`;
+
+fetch(forecastUrl)
+  .then(response => response.json())
+  .then(forecastData => {
+    let forecastHTML = "<h3>5-Day Forecast</h3>";
+    
+    forecastData.list.forEach(item => {
+      if (item.dt_txt.includes("12:00:00")) {
+        forecastHTML += `
+          <p>
+            <b>${item.dt_txt.split(" ")[0]}</b>
+            <img src="https://openweathermap.org/img/wn/${item.weather[0].icon}.png">
+            ${item.main.temp}°C - ${item.weather[0].description}
+          </p>`;
+      }
+    });
+    
+    document.getElementById("forecast").innerHTML = forecastHTML;
+  });
+})
+</script>
+
+</body>
+
+</html>
